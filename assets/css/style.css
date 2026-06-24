@@ -419,3 +419,188 @@ tbody tr:hover td { background: rgba(139,124,224,0.06); }
   .cards.list .card { flex-direction: column; gap: 4px; }
   .cards.list .date { min-width: 0; }
 }
+
+/* ===========================================================
+   ANALYSIS PAGE
+   =========================================================== */
+.analysis-hero .analysis-sub {
+  max-width: 620px; margin: 10px auto 0; color: var(--text-dim); font-size: 16px;
+}
+.honesty-note {
+  max-width: 640px; margin: 14px auto 0; font-size: 13px; color: var(--text-faint);
+  border: 1px solid var(--border); border-radius: 10px; padding: 8px 14px;
+  background: rgba(212,175,55,0.05);
+}
+.matrix-note, .bl-note {
+  font-size: 13px; color: var(--text-faint); max-width: 640px; margin: -6px auto 18px;
+  text-align: center;
+}
+
+/* --- graph --- */
+.graph-shell {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: radial-gradient(ellipse at center, #12102a 0%, #0c0a1d 80%);
+  overflow: hidden; margin-bottom: 16px;
+}
+.graph-toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  background: rgba(27,22,56,0.6);
+}
+.graph-toolbar input[type="search"] {
+  flex: 1 1 180px; min-width: 140px; padding: 7px 12px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg-2); color: var(--text);
+  font-family: var(--sans); font-size: 14px;
+}
+.graph-toolbar .gf { font-size: 13px; color: var(--text-dim); cursor: pointer; user-select: none; }
+.graph-toolbar .gf input { accent-color: var(--gold); margin-right: 4px; }
+.graph-toolbar #greset {
+  padding: 7px 14px; border-radius: 8px; border: 1px solid var(--border);
+  background: transparent; color: var(--gold); cursor: pointer; font-size: 13px;
+}
+.graph-toolbar #greset:hover { background: rgba(212,175,55,0.12); }
+.graph-toolbar :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.graph-stage { position: relative; }
+#graph { display: block; width: 100%; height: min(70vh, 640px); touch-action: none; cursor: grab; }
+#graph:active { cursor: grabbing; }
+
+.edge { stroke: rgba(139,124,224,0.22); stroke-width: 1; }
+.edge-in_category { stroke: rgba(212,175,55,0.10); }
+.edge-co_occurs { stroke: rgba(232,198,106,0.45); stroke-width: 1.4; stroke-dasharray: 4 3; }
+#graph.focusing .edge { opacity: 0.06; }
+.edge.edge-hot { stroke: var(--gold); stroke-width: 1.6; opacity: 0.9 !important; }
+
+.gnode { cursor: pointer; }
+.gnode circle { stroke: #0c0a1d; stroke-width: 1.5; transition: r .12s ease; }
+.gnode .nlabel {
+  font-family: var(--sans); fill: var(--text-dim); font-size: 11px; text-anchor: middle;
+  pointer-events: none; opacity: 0; transition: opacity .12s ease;
+}
+.gnode .nglyph {
+  font-size: 13px; text-anchor: middle; dominant-baseline: central;
+  pointer-events: none; fill: #0c0a1d;
+}
+.type-article circle { fill: var(--gold); }
+.type-category circle { fill: #2a2350; stroke: var(--gold-deep); }
+.type-category .nglyph, .type-planet .nglyph, .type-deity .nglyph, .type-technique .nglyph { fill: #0c0a1d; }
+.type-planet circle { fill: #f4e7bd; stroke: var(--gold-deep); }
+.type-deity circle { fill: #c9a3ff; stroke: var(--indigo); }
+.type-technique circle { fill: #6fd6c4; stroke: #2f9e8c; }
+/* entity & category labels always show; article labels on hover */
+.type-planet .nlabel, .type-deity .nlabel, .type-technique .nlabel,
+.type-category .nlabel { opacity: 0.85; fill: var(--text); font-size: 12px; }
+.gnode:hover .nlabel, .gnode.hot .nlabel, .gnode:focus .nlabel { opacity: 1; }
+.gnode.hot circle { stroke: var(--gold); stroke-width: 2.5; }
+#graph.focusing .gnode.dim { opacity: 0.12; }
+#graph.focusing .gnode.dim .nlabel { opacity: 0; }
+.gnode:focus-visible circle { stroke: #fff; stroke-width: 2.5; }
+
+/* --- detail panel --- */
+.graph-detail-panel {
+  position: absolute; top: 12px; right: 12px; width: 320px; max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px); overflow-y: auto;
+  background: rgba(20,16,43,0.96); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px 18px; transform: translateX(112%); transition: transform .22s ease;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.5);
+}
+.graph-detail-panel.open { transform: none; }
+#gpclose {
+  position: absolute; top: 8px; right: 10px; background: none; border: none;
+  color: var(--text-faint); font-size: 22px; line-height: 1; cursor: pointer;
+}
+#gpclose:hover { color: var(--gold); }
+.gp-hint { color: var(--text-faint); font-size: 14px; }
+.gp-kind { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.graph-detail-panel h3 { margin: 6px 0 4px; color: #fff; font-size: 19px; }
+.gp-meta { color: var(--text-dim); font-size: 13px; margin: 0 0 8px; }
+.gp-sub { color: var(--text-faint); font-size: 12px; margin: 12px 0 4px; text-transform: uppercase; letter-spacing: .08em; }
+.gp-list { list-style: none; padding: 0; margin: 0; }
+.gp-list li { padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--text-dim); }
+.gp-list.ev a { display: block; text-decoration: none; }
+.gp-at { display: block; color: var(--gold); font-weight: 600; }
+.gp-am { display: block; color: var(--text-faint); font-size: 12px; margin: 2px 0; }
+.gp-ev { display: block; color: var(--text-dim); font-size: 12.5px; font-style: italic; }
+.gp-open {
+  display: inline-block; margin-top: 12px; padding: 8px 16px; border-radius: 8px;
+  background: var(--gold); color: #1a1330; font-weight: 600; text-decoration: none; font-size: 14px;
+}
+.gp-open:hover { background: #f4e7bd; }
+.gp-list .muted { color: var(--text-faint); }
+
+/* --- text fallback --- */
+.fb-wrap { margin: 18px 0; border: 1px solid var(--border); border-radius: 12px; padding: 4px 18px; }
+.fb-wrap summary { cursor: pointer; padding: 12px 0; color: var(--gold); font-size: 15px; }
+.graph-fallback { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 18px; padding: 10px 0 18px; }
+.fb-group h4 { margin: 0 0 6px; color: var(--text); font-size: 15px; }
+.fb-group h4 em { color: var(--text-faint); font-weight: 400; font-size: 13px; }
+.fb-group ul { list-style: none; padding: 0; margin: 0; }
+.fb-group li { padding: 3px 0; font-size: 14px; }
+.fb-group a { color: var(--text-dim); text-decoration: none; }
+.fb-group a:hover { color: var(--gold); }
+
+/* --- theme bars --- */
+.analysis-bars { max-width: 640px; margin: 0 auto; }
+.bar-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; text-decoration: none; }
+.bar-label { flex: 0 0 150px; color: var(--text); font-size: 14px; text-align: right; }
+.bar-track { flex: 1; height: 14px; background: var(--surface); border-radius: 7px; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); border-radius: 7px; }
+.bar-val { flex: 0 0 28px; color: var(--text-dim); font-size: 14px; }
+.bar-row:hover .bar-label { color: var(--gold); }
+
+/* --- planet ranking --- */
+.planet-ranking { width: 100%; max-width: 720px; margin: 0 auto; border-collapse: collapse; }
+.planet-ranking th, .planet-ranking td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+.planet-ranking thead th { color: var(--text-faint); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.planet-ranking .pg { font-size: 18px; width: 30px; }
+.planet-ranking .al { color: var(--text-faint); font-size: 13px; }
+.planet-ranking .num { text-align: right; color: var(--text-dim); }
+.planet-ranking tr.muted { opacity: 0.4; }
+
+/* --- matrix --- */
+.matrix-wrap { overflow-x: auto; }
+.theme-matrix { margin: 0 auto; border-collapse: collapse; }
+.theme-matrix th, .theme-matrix td { border: 1px solid var(--border); padding: 10px 16px; text-align: center; }
+.theme-matrix thead th { color: var(--text-dim); font-size: 13px; }
+.theme-matrix .pg { text-align: left; color: var(--text); white-space: nowrap; }
+.theme-matrix .mc { color: var(--text-faint); min-width: 64px; }
+.theme-matrix .mc.on { background: rgba(212,175,55,0.14); color: var(--gold); font-weight: 600; cursor: default; }
+
+/* --- reading paths --- */
+.reading-paths { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.path-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; background: var(--surface); }
+.path-card h3 { margin: 0 0 4px; color: var(--gold); font-size: 19px; }
+.path-card p { color: var(--text-dim); font-size: 14px; margin: 0 0 12px; }
+.path-card ol { margin: 0; padding-left: 20px; }
+.path-card li { margin: 0 0 10px; }
+.path-card li a { text-decoration: none; }
+.step-t { display: block; color: var(--text); font-size: 14.5px; }
+.path-card li a:hover .step-t { color: var(--gold); }
+.step-r { display: block; color: var(--text-faint); font-size: 12px; font-style: italic; }
+
+/* --- timeline --- */
+.timeline { max-width: 640px; margin: 0 auto; }
+.tl-row { display: flex; align-items: center; gap: 12px; padding: 7px 0; }
+.tl-year { flex: 0 0 48px; color: var(--gold); font-weight: 600; }
+.tl-bar { height: 10px; background: linear-gradient(90deg, var(--indigo), var(--gold)); border-radius: 5px; min-width: 6px; }
+.tl-meta { color: var(--text-dim); font-size: 13px; }
+
+/* --- backlinks on article pages --- */
+.linked-mentions { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border); }
+.linked-mentions h3 { margin: 2px 0 4px; color: #fff; font-size: 22px; }
+.bl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; margin-top: 14px; }
+.bl-card { display: block; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; text-decoration: none; background: var(--surface); transition: border-color .15s ease; }
+.bl-card:hover { border-color: var(--gold); }
+.bl-date { color: var(--text-faint); font-size: 12px; }
+.bl-card h4 { margin: 4px 0 8px; color: var(--text); font-size: 15px; line-height: 1.35; }
+.bl-shares { color: var(--gold); font-size: 12.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gnode circle, .gnode .nlabel, .graph-detail-panel { transition: none; }
+}
+@media (max-width: 600px) {
+  .graph-detail-panel { width: calc(100% - 24px); top: auto; bottom: 12px; right: 12px; transform: translateY(120%); }
+  .graph-detail-panel.open { transform: none; }
+  .bar-label { flex-basis: 110px; }
+  #graph { height: 60vh; }
+}
