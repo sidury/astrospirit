@@ -1,0 +1,19 @@
+# Server / build tools — stay local only
+server.py
+site_lib.py
+build.py
+config.json
+articles.json
+*.pyc
+__pycache__/
+
+# Credentials
+*.txt
+*.bat
+
+# Temp
+*.json
+post*.json
+about.json
+auth.json
+grav.json
