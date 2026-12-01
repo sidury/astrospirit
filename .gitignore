@@ -17,3 +17,7 @@ post*.json
 about.json
 auth.json
 grav.json
+
+# Wrangler local dev
+.dev.vars
+.wrangler/

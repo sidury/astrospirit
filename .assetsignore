@@ -1,6 +1,10 @@
 .git
+.github
 .gitignore
 .assetsignore
-wrangler.jsonc
+.dev.vars
 .wrangler
+wrangler.jsonc
 node_modules
+tools
+worker

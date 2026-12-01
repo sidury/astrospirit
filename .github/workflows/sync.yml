@@ -1,0 +1,47 @@
+name: Sync from WordPress
+
+# Started by the "Sync now" button on /admin (or "Run workflow" in the Actions tab).
+# Rebuilds the site from vedicastrology865894967.wordpress.com and commits any
+# changes to main; Cloudflare Workers Builds then deploys main automatically.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wordpress-sync
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash   # bash -eo pipefail: a failing sync fails the run despite `| tee`
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rebuild site from WordPress
+        run: python3 -I -B tools/wp_sync.py | tee "$RUNNER_TEMP/sync.log"
+
+      - name: Commit and push changes
+        run: |
+          {
+            echo '### Sync from WordPress'
+            echo '```'
+            cat "$RUNNER_TEMP/sync.log"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "Already in sync; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A articles assets index.html all-articles.html series.html analysis.html
+          git commit -q -m "Sync from WordPress" -m "$(grep -E '^(added|updated|retitled|WARNING)' "$RUNNER_TEMP/sync.log" || true)"
+          git push
+          echo "Pushed $(git rev-parse --short HEAD); Cloudflare will deploy it in about a minute." | tee -a "$GITHUB_STEP_SUMMARY"
