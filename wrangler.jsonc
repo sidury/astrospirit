@@ -1,0 +1,13 @@
+{
+  // Static site served by Cloudflare Workers static assets.
+  // Mirrors the settings of the deployed "astrospirit" Worker so that
+  // Workers Builds (GitHub-triggered) can deploy it:
+  //   push to main        -> npx wrangler deploy           (production)
+  //   push to other branch -> npx wrangler versions upload (preview)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "astrospirit",
+  "compatibility_date": "2026-06-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "assets": { "directory": "." }
+}
